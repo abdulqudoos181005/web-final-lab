@@ -47,6 +47,8 @@ Generate a suitable secret with Node.js:
 node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
 ```
 
+Paste the generated value into `JWT_SECRET` in `.env`. Do not use a fixed example secret; restart `npm run dev` after changing environment values. For Vercel, add the generated value under **Project Settings → Environment Variables** and redeploy.
+
 Install dependencies and start Vite:
 
 ```powershell

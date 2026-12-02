@@ -12,7 +12,7 @@ export async function api(path, options = {}) {
   } catch {
     throw new Error('The server returned an invalid response.');
   }
-  if (!response.ok) throw new Error(data.error || `Request failed (${response.status}).`);
+  if (!response.ok) throw new Error(apiErrorMessage(data.error || `Request failed (${response.status}).`));
   return data;
 }
 
@@ -20,6 +20,9 @@ export function apiErrorMessage(error) {
   const message = error instanceof Error ? error.message : String(error || 'Request failed.');
   if (message === 'DATABASE_URL is not configured.') {
     return 'Database is not configured. Set DATABASE_URL in your local .env file or Vercel project settings, then check /api/health.';
+  }
+  if (message === 'JWT_SECRET must be configured with at least 24 characters.') {
+    return 'Authentication is not configured. Set a random JWT_SECRET (at least 24 characters) in your local .env file and restart Vite. On Vercel, add it under Project Settings → Environment Variables and redeploy.';
   }
   return message;
 }
