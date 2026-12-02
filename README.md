@@ -63,6 +63,8 @@ vercel dev
 
 Set the same `DATABASE_URL` and `JWT_SECRET` in your local Vercel environment when prompted, or link the project and run `vercel env pull .env.local`. Do not commit `.env` or `.env.local`.
 
+Check the database connection at `http://localhost:5173/api/health`. A successful response is `{"status":"ok","database":"connected"}`. If it reports that `DATABASE_URL` is not configured, create `.env` from `.env.example` and add the Neon URL; if it reports a connection error, verify the host, password, database name, and Neon network access.
+
 Run the production build before deploying:
 
 ```powershell
@@ -94,6 +96,8 @@ If `origin` is already configured, inspect it with `git remote -v` and update it
 
 `vercel.json` sends non-API paths to the SPA entry point while preserving `/api/*` for serverless functions. No separate backend deployment or frontend API URL is needed.
 
+The GitHub Actions workflow at `.github/workflows/ci.yml` runs `npm ci`, the dependency audit, and the production build on pushes and pull requests. Connect the repository to Vercel to have Vercel create preview deployments for pull requests and production deployments from the production branch.
+
 ## Features
 
 - Product catalogue search, category/brand/RAM/price filters, sorting, details, and variant finish selection
@@ -109,5 +113,6 @@ If `origin` is already configured, inspect it with `git remote -v` and update it
 - `GET /api/products`, `GET /api/products/:id`, `POST /api/products`, `PUT /api/products/:id`, `DELETE /api/products/:id`
 - `GET /api/cart`, `POST /api/cart`, `PUT /api/cart`, `DELETE /api/cart`
 - `POST /api/orders`, `GET /api/orders`, `GET /api/admin/orders`, `PUT /api/admin/orders?id=:id`
+- `GET /api/health` (database connectivity check)
 
 Product create/update/delete and admin order operations require a signed-in admin. Configure a real Neon database and Vercel environment variables before testing database-backed flows; production credentials are not included in this repository.

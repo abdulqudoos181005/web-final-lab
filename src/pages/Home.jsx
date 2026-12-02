@@ -5,7 +5,7 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import LaptopScene from '../components/LazyLaptopScene.jsx';
 import { MagneticLink, ProductGrid } from '../components/SiteChrome.jsx';
-import { api } from '../lib/api.js';
+import { api, apiErrorMessage } from '../lib/api.js';
 
 const categories = [
   { title: 'Gaming', detail: 'Built to go beyond the game.', symbol: '✳', className: 'category-gaming' },
@@ -62,30 +62,31 @@ export default function Home() {
   const [products, setProducts] = useState([]);
   const [error, setError] = useState('');
   const [openFaq, setOpenFaq] = useState(0);
-  const storyRef = useRef(null);
+  const [storyProgress, setStoryProgress] = useState(0);
+  const storyStageRef = useRef(null);
   const reduced = useReducedMotion();
   useEffect(() => {
-    api('products?limit=4&sort=newest').then((result) => setProducts(result.products)).catch((reason) => setError(reason.message));
+    api('products?limit=4&sort=newest').then((result) => setProducts(result.products)).catch((reason) => setError(apiErrorMessage(reason)));
   }, []);
   useEffect(() => {
-    if (reduced || !storyRef.current) return undefined;
-    const section = storyRef.current;
+    if (reduced || !storyStageRef.current) return undefined;
+    const stage = storyStageRef.current;
     const mm = gsap.matchMedia();
     mm.add('(min-width: 760px)', () => {
-      const specs = gsap.utils.toArray('.story-spec');
-      const timeline = gsap.timeline({
-        scrollTrigger: { trigger: section, start: 'top top', end: '+=3300', scrub: 1, pin: true, anticipatePin: 1 },
+      const trigger = ScrollTrigger.create({
+        trigger: stage,
+        start: 'top top+=84',
+        end: '+=2600',
+        pin: stage,
+        scrub: 1,
+        anticipatePin: 1,
+        onUpdate: (self) => setStoryProgress(Math.round(self.progress * 40) / 40),
       });
-      timeline.to('.story-laptop', { rotateY: 210, rotateX: -8, scale: 1.08, duration: 1 });
-      timeline.to('.story-laptop', { rotateY: 385, rotateX: 5, scale: 1, duration: 1 });
-      timeline.to('.story-laptop', { rotateY: 570, rotateX: -3, scale: 1.05, duration: 1 });
-      specs.forEach((spec, index) => {
-        timeline.fromTo(spec, { opacity: 0.25, y: 12 }, { opacity: 1, y: 0, duration: 0.4 }, index * 0.75);
-      });
-      return () => timeline.scrollTrigger?.kill();
+      return () => trigger.kill();
     });
     return () => mm.revert();
   }, [reduced]);
+  const activeStoryStep = Math.min(3, Math.floor(storyProgress * 4));
 
   return (
     <main>
@@ -124,13 +125,13 @@ export default function Home() {
         <div className="category-grid">{categories.map((category, index) => <Link to={`/shop?category=${category.title}`} key={category.title} className={`category-card ${category.className} reveal`} style={{ transitionDelay: `${index * 70}ms` }}><span className="category-number">0{index + 1} / 04</span><span className="category-symbol">{category.symbol}</span><div><h3>{category.title}</h3><p>{category.detail}</p></div><span className="category-arrow">↗</span><div className="category-glow" /></Link>)}</div>
       </section>
 
-      <section className="section-pad story-section" id="story" ref={storyRef}>
+      <section className="section-pad story-section" id="story">
         <div className="story-heading reveal"><p className="eyebrow"><span className="eyebrow-mark">✳</span> ENGINEERED FOR WHAT'S NEXT</p><h2>Every detail.<br /><span>In its element.</span></h2><p>Performance isn't a spec sheet. It's that instant when everything just clicks.</p></div>
-        <div className="story-stage">
+        <div className="story-stage" ref={storyStageRef}>
           <div className="story-light" />
-          <div className="story-laptop"><LaptopScene story /></div>
+          <div className="story-laptop"><LaptopScene story storyProgress={storyProgress} /></div>
           <div className="story-steps">
-            {[['01', 'PROCESSOR', 'The power to make impossible feel like a warm-up.'], ['02', 'GRAPHICS', 'A little more detail changes everything.'], ['03', 'MEMORY', 'Room for every tab, thought, and big idea.'], ['04', 'DISPLAY', 'Every color, exactly where it belongs.']].map(([number, title, copy]) => <div key={number} className="story-spec"><span>{number} — NEXUS PERFORMANCE</span><h3>{title}</h3><p>{copy}</p></div>)}
+            {[['01', 'PROCESSOR', 'The power to make impossible feel like a warm-up.'], ['02', 'GRAPHICS', 'A little more detail changes everything.'], ['03', 'MEMORY', 'Room for every tab, thought, and big idea.'], ['04', 'DISPLAY', 'Every color, exactly where it belongs.']].map(([number, title, copy], index) => <div key={number} className={`story-spec ${activeStoryStep === index ? 'story-spec-active' : ''}`}><span>{number} — NEXUS PERFORMANCE</span><h3>{title}</h3><p>{copy}</p></div>)}
           </div>
           <div className="story-counter">SCROLL TO REVEAL <span>↓</span></div>
         </div>
@@ -138,7 +139,7 @@ export default function Home() {
 
       <section className="section-pad featured-section">
         <div className="section-heading reveal"><div><p className="eyebrow"><span className="eyebrow-mark">✳</span> THE SHORTLIST</p><h2>Made for <span>more.</span></h2></div><Link className="text-link" to="/shop">See all laptops <span>↗</span></Link></div>
-        {error ? <div className="notice error-notice reveal">{error}. Configure your database to load the collection.</div> : products.length ? <ProductGrid products={products} /> : <div className="loading-products"><span className="loader-dot" /> Gathering the good stuff</div>}
+        {error ? <div className="notice error-notice reveal">{error}</div> : products.length ? <ProductGrid products={products} /> : <div className="loading-products"><span className="loader-dot" /> Gathering the good stuff</div>}
       </section>
 
       <section className="stats-strip section-pad reveal">

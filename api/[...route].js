@@ -408,6 +408,10 @@ export default async function handler(req, res) {
     const pathname = new URL(req.url, 'http://localhost').pathname;
     const segments = pathname.split('/').filter(Boolean).map(decodeURIComponent);
     if (segments[0] !== 'api') return send(res, 404, { error: 'Not found.' });
+    if (segments[1] === 'health' && req.method === 'GET') {
+      await getPool().query('SELECT 1');
+      return send(res, 200, { status: 'ok', database: 'connected' });
+    }
     if (segments[1] === 'auth') return await authRoutes(req, res, segments.slice(1));
     if (segments[1] === 'products') return await productRoutes(req, res, segments.slice(1));
     if (segments[1] === 'cart') return await cartRoutes(req, res, await requireUser(req));
@@ -418,13 +422,16 @@ export default async function handler(req, res) {
     const databaseStatuses = { '22P02': 400, '23503': 409, '23514': 400 };
     const status = Number.isInteger(error.status) ? error.status : databaseStatuses[error.code] || 500;
     if (status >= 500) console.error('NEXUS API error:', error);
-    const message = status >= 500 && status !== 503
-      ? 'The server could not complete your request.'
-      : status === 400 && error.code
-        ? 'The request contains invalid data.'
-        : status === 409 && error.code
-          ? 'This item cannot be changed because it is in use.'
-          : error.message;
+    let message = error.message;
+    if (status >= 500 && status !== 503) {
+      message = process.env.NODE_ENV === 'production'
+        ? 'The server could not complete your request.'
+        : error.message;
+    } else if (status === 400 && error.code) {
+      message = 'The request contains invalid data.';
+    } else if (status === 409 && error.code) {
+      message = 'This item cannot be changed because it is in use.';
+    }
     return send(res, status, { error: message });
   }
 }

@@ -5,7 +5,7 @@ import LaptopScene from '../components/LazyLaptopScene.jsx';
 import { ProductGrid } from '../components/SiteChrome.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useCart } from '../context/CartContext.jsx';
-import { api, money } from '../lib/api.js';
+import { api, apiErrorMessage, money } from '../lib/api.js';
 
 const categories = ['Gaming', 'Ultrabook', 'Workstation', 'Student'];
 const commonRams = ['8GB', '16GB', '32GB', '64GB'];
@@ -49,7 +49,7 @@ export function Shop() {
     api(`products?${query.toString()}`).then((result) => {
       if (active) setProducts(result.products);
     }).catch((reason) => {
-      if (active) setError(reason.message);
+      if (active) setError(apiErrorMessage(reason));
     }).finally(() => {
       if (active) setLoading(false);
     });
@@ -100,7 +100,7 @@ export function ProductDetail() {
   useEffect(() => {
     setProduct(null);
     setError('');
-    api(`products/${encodeURIComponent(id)}`).then((result) => setProduct(result.product)).catch((reason) => setError(reason.message));
+    api(`products/${encodeURIComponent(id)}`).then((result) => setProduct(result.product)).catch((reason) => setError(apiErrorMessage(reason)));
   }, [id]);
 
   const addToCart = async () => {

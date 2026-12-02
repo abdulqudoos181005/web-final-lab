@@ -3,7 +3,7 @@ import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { Environment, Lightformer, OrbitControls, RoundedBox, Stars, useGLTF } from '@react-three/drei';
 import * as THREE from 'three';
 
-function ProceduralLaptop({ color = '#b7c5bd', autoRotate = false, story = false, reducedMotion = false }) {
+function ProceduralLaptop({ color = '#b7c5bd', autoRotate = false, story = false, storyProgress = 0, reducedMotion = false }) {
   const root = useRef();
   const screen = useRef();
   const target = useRef(new THREE.Vector2());
@@ -25,10 +25,11 @@ function ProceduralLaptop({ color = '#b7c5bd', autoRotate = false, story = false
       return;
     }
     target.current.set(pointer.x * 0.2, pointer.y * 0.13);
-    root.current.rotation.y += ((target.current.x + (autoRotate ? clock.elapsedTime * 0.12 : 0)) - root.current.rotation.y) * 0.035;
-    root.current.rotation.x += ((-target.current.y + (story ? Math.sin(clock.elapsedTime * 0.35) * 0.025 : 0)) - root.current.rotation.x) * 0.035;
+    const storyRotation = story ? storyProgress * Math.PI * 2 : 0;
+    root.current.rotation.y += ((target.current.x + storyRotation + (autoRotate ? clock.elapsedTime * 0.12 : 0)) - root.current.rotation.y) * 0.035;
+    root.current.rotation.x += ((-target.current.y + (story ? storyProgress * 0.18 : 0)) - root.current.rotation.x) * 0.035;
     if (screen.current) {
-      const openAmount = story ? 0.08 + Math.sin(clock.elapsedTime * 0.45) * 0.04 : 0.08;
+      const openAmount = story ? 0.08 + storyProgress * 0.55 : 0.08;
       screen.current.rotation.x += (openAmount - screen.current.rotation.x) * 0.035;
     }
   });
@@ -133,15 +134,15 @@ class ModelErrorBoundary extends Component {
   }
 }
 
-export default function LaptopScene({ className = '', color, autoRotate = false, story = false, controls = false, modelUrl = '', viewIndex = 0, reducedMotion = false }) {
+export default function LaptopScene({ className = '', color, autoRotate = false, story = false, storyProgress = 0, controls = false, modelUrl = '', viewIndex = 0, reducedMotion = false }) {
   return (
     <div className={`laptop-scene ${className}`}>
       <Canvas camera={{ position: [3.4, 2.4, 4.8], fov: 34 }} dpr={[1, 1.7]} frameloop={reducedMotion ? 'demand' : 'always'} gl={{ antialias: true, alpha: true }}>
         <Suspense fallback={null}>
           <CameraPreset viewIndex={viewIndex} />
           {modelUrl
-            ? <ModelErrorBoundary key={modelUrl} fallback={<ProceduralLaptop color={color} autoRotate={autoRotate} story={story} reducedMotion={reducedMotion} />}><Suspense fallback={<ProceduralLaptop color={color} autoRotate={autoRotate} story={story} reducedMotion={reducedMotion} />}><GLBLaptop url={modelUrl} color={color} /></Suspense></ModelErrorBoundary>
-            : <ProceduralLaptop color={color} autoRotate={autoRotate} story={story} reducedMotion={reducedMotion} />}
+            ? <ModelErrorBoundary key={modelUrl} fallback={<ProceduralLaptop color={color} autoRotate={autoRotate} story={story} storyProgress={storyProgress} reducedMotion={reducedMotion} />}><Suspense fallback={<ProceduralLaptop color={color} autoRotate={autoRotate} story={story} storyProgress={storyProgress} reducedMotion={reducedMotion} />}><GLBLaptop url={modelUrl} color={color} /></Suspense></ModelErrorBoundary>
+            : <ProceduralLaptop color={color} autoRotate={autoRotate} story={story} storyProgress={storyProgress} reducedMotion={reducedMotion} />}
           {controls && <OrbitControls enablePan={false} minDistance={3.5} maxDistance={7} autoRotate={!reducedMotion} autoRotateSpeed={0.7} />}
         </Suspense>
       </Canvas>

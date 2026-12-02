@@ -16,6 +16,14 @@ export async function api(path, options = {}) {
   return data;
 }
 
+export function apiErrorMessage(error) {
+  const message = error instanceof Error ? error.message : String(error || 'Request failed.');
+  if (message === 'DATABASE_URL is not configured.') {
+    return 'Database is not configured. Set DATABASE_URL in your local .env file or Vercel project settings, then check /api/health.';
+  }
+  return message;
+}
+
 export const money = (amount) => new Intl.NumberFormat('en-US', {
   style: 'currency',
   currency: 'USD',
