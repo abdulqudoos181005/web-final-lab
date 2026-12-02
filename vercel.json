@@ -8,7 +8,9 @@
     }
   },
   "rewrites": [
-    { "source": "/api/:segment/:path*", "destination": "/api/router?__api_path=:segment/:path*" },
+    { "source": "/api/auth/:path*", "destination": "/api/router?__api_path=auth/:path*" },
+    { "source": "/api/products/:id", "destination": "/api/router?__api_path=products/:id" },
+    { "source": "/api/admin/:path*", "destination": "/api/router?__api_path=admin/:path*" },
     { "source": "/((?!api/).*)", "destination": "/index.html" }
   ]
 }

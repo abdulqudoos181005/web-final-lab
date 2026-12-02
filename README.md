@@ -93,7 +93,7 @@ If `origin` is already configured, inspect it with `git remote -v` and update it
 2. Import the public GitHub repository.
 3. Keep the project root at the repository root. Vercel detects Vite; use `npm run build` as the build command and `dist` as the output directory.
 4. Add `DATABASE_URL` and `JWT_SECRET` under **Project Settings → Environment Variables** for Production (and Preview if desired). Use the Neon pooled URL and a unique random secret.
-5. Deploy. Vercel builds the React app and deploys `api/[...route].js` as the Node.js API function in the same project.
+5. Deploy. Vercel builds the React app and deploys the Node.js API functions in the same project. `api/router.js` forwards nested paths such as `/api/auth/register` to the shared handler; `vercel.json` contains the rewrite.
 6. Open the production URL, test registration and checkout, then sign in with the seeded admin to manage products and order status.
 
 `vercel.json` sends nested API paths through the shared Node.js function and non-API paths to the SPA entry point. No separate backend deployment or frontend API URL is needed.
