@@ -1,0 +1,2 @@
+vercel domain: https://web-final-lab-beige.vercel.app
+GitHub repo link: https://github.com/abdulqudoos181005/web-final-lab
