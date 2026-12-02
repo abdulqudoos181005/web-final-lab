@@ -2,9 +2,13 @@
   "functions": {
     "api/[...route].js": {
       "maxDuration": 10
+    },
+    "api/router.js": {
+      "maxDuration": 10
     }
   },
   "rewrites": [
+    { "source": "/api/:segment/:path*", "destination": "/api/router?__api_path=:segment/:path*" },
     { "source": "/((?!api/).*)", "destination": "/index.html" }
   ]
 }

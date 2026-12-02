@@ -6,11 +6,16 @@ export async function api(path, options = {}) {
     credentials: 'include',
     body: options.body && typeof options.body !== 'string' ? JSON.stringify(options.body) : options.body,
   });
+  const contentType = response.headers.get('content-type') || 'unknown content type';
+  const body = await response.text();
   let data;
   try {
-    data = await response.json();
+    data = JSON.parse(body);
   } catch {
-    throw new Error('The server returned an invalid response.');
+    if (import.meta.env.DEV) {
+      console.error('Non-JSON API response:', { path, status: response.status, contentType });
+    }
+    throw new Error(`The API returned a non-JSON response (HTTP ${response.status}, ${contentType}). Check the deployed API function and its logs.`);
   }
   if (!response.ok) throw new Error(apiErrorMessage(data.error || `Request failed (${response.status}).`));
   return data;

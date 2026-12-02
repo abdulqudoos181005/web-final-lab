@@ -405,7 +405,9 @@ async function adminOrderRoutes(req, res) {
 
 export default async function handler(req, res) {
   try {
-    const pathname = new URL(req.url, 'http://localhost').pathname;
+    const routedPath = req.query && req.query.__api_path;
+    const requestUrl = typeof routedPath === 'string' ? `/api/${routedPath}` : req.url;
+    const pathname = new URL(requestUrl, 'http://localhost').pathname;
     const segments = pathname.split('/').filter(Boolean).map(decodeURIComponent);
     if (segments[0] !== 'api') return send(res, 404, { error: 'Not found.' });
     if (segments[1] === 'health' && req.method === 'GET') {

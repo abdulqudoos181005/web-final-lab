@@ -96,7 +96,7 @@ If `origin` is already configured, inspect it with `git remote -v` and update it
 5. Deploy. Vercel builds the React app and deploys `api/[...route].js` as the Node.js API function in the same project.
 6. Open the production URL, test registration and checkout, then sign in with the seeded admin to manage products and order status.
 
-`vercel.json` sends non-API paths to the SPA entry point while preserving `/api/*` for serverless functions. No separate backend deployment or frontend API URL is needed.
+`vercel.json` sends nested API paths through the shared Node.js function and non-API paths to the SPA entry point. No separate backend deployment or frontend API URL is needed.
 
 The GitHub Actions workflow at `.github/workflows/ci.yml` runs `npm ci`, the dependency audit, and the production build on pushes and pull requests. Connect the repository to Vercel to have Vercel create preview deployments for pull requests and production deployments from the production branch.
 
